@@ -28,8 +28,7 @@ static int compareStudents(const Student& a, const Student& b, int field) {
     return a.amount - b.amount;
 }
 
-// Сортировка пузырьком. Она устойчива: равные элементы не меняются местами,
-// потому что обмен только при строгом result > 0. Сложность O(n^2) допустима для учебных объёмов.
+// Сортировка пузырьком. 
 void sortStudents(vector<Student>& students, int field, bool ascending) {
     for (size_t i = 0; i < students.size(); ++i) {
         for (size_t j = 0; j + 1 < students.size() - i; ++j) {
