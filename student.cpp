@@ -14,7 +14,7 @@ void setText(char* dest, size_t size, const string& source) {
 }
 
 // Ключ: от 1 до 11 символов, только латинские буквы и цифры.
-// Диапазоны заданы явно, а isalnum зависит от локали и мог бы пропустить байты кириллицы.
+
 bool validateKey(const string& text, string& errorText) {
     if (text.empty() || text.size() >= KEY_LEN) {
         errorText = "номер зачётки должен содержать от 1 до 11 символов";
@@ -69,7 +69,7 @@ bool parseGpa(const string& text, int32_t& result) {
     return result >= 200 && result <= 500;
 }
 
-// Проверка записи, прочитанной из файла: строки завершены нулём, поля в допустимых границах.
+// Проверка записи, прочитанной из файла
 bool isRecordValid(const Student& student) {
     if (memchr(student.zachetka, 0, KEY_LEN) == nullptr) return false;
     if (memchr(student.fio, 0, FIO_LEN) == nullptr) return false;
