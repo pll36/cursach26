@@ -146,6 +146,7 @@ bool doLogin() {
         }
         printf("Неверный логин или пароль (попытка %d из 3).\n", attempt);
     }
+    printf("Три неверные попытки входа.\n");
     return false;
 }
 
@@ -205,6 +206,8 @@ static void actEdit() {
     if (!text.empty()) setText(student.group, GROUP_LEN, text);
     int32_t gpa;
     if (askGpaOptional("Новый средний балл (2.00-5.00): ", gpa)) student.gpa100 = gpa;
+    printf("Право на социальную стипендию сейчас: %s.\n", student.social ? "есть" : "нет");
+    if (confirm("Изменить это право?")) student.social = student.social ? 0 : 1;
 
     if (!confirm("Сохранить изменения?")) {
         printf("Операция отменена. Данные не изменены.\n");

@@ -1,5 +1,4 @@
 #include "student.h"
-#include <cctype>
 #include <cstdio>
 #include <cstring>
 
@@ -14,13 +13,17 @@ void setText(char* dest, size_t size, const string& source) {
     strncpy(dest, source.c_str(), size - 1);
 }
 
+// Ключ: от 1 до 11 символов, только латинские буквы и цифры.
+// Диапазоны заданы явно, а isalnum зависит от локали и мог бы пропустить байты кириллицы.
 bool validateKey(const string& text, string& errorText) {
     if (text.empty() || text.size() >= KEY_LEN) {
         errorText = "номер зачётки должен содержать от 1 до 11 символов";
         return false;
     }
     for (size_t i = 0; i < text.size(); ++i) {
-        if (!isalnum(static_cast<unsigned char>(text[i]))) {
+        char c = text[i];
+        bool ok = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+        if (!ok) {
             errorText = "номер зачётки: допустимы только латинские буквы и цифры";
             return false;
         }
@@ -37,6 +40,8 @@ bool validateText(const string& text, size_t maxLen, const char* name, string& e
     return true;
 }
 
+// Разбор среднего балла из текста («4.57» или «4,57») в целое число, умноженное на 100,
+// чтобы избежать ошибок округления. Допустимо от 2.00 до 5.00, не более двух знаков после точки.
 bool parseGpa(const string& text, int32_t& result) {
     size_t i = 0;
     if (text.empty() || !isDigit(text[0])) return false;
@@ -64,6 +69,7 @@ bool parseGpa(const string& text, int32_t& result) {
     return result >= 200 && result <= 500;
 }
 
+// Проверка записи, прочитанной из файла: строки завершены нулём, поля в допустимых границах.
 bool isRecordValid(const Student& student) {
     if (memchr(student.zachetka, 0, KEY_LEN) == nullptr) return false;
     if (memchr(student.fio, 0, FIO_LEN) == nullptr) return false;
@@ -75,6 +81,8 @@ bool isRecordValid(const Student& student) {
     return true;
 }
 
+// Правила по порядку: от 5.00 повышенная (5000), от 4.00 академическая (2500),
+// иначе социальная (3500) при наличии права, иначе стипендии нет.
 void calcStipend(Student& student) {
     if (student.gpa100 >= 500)      { student.stipType = ST_INCREASED; student.amount = 5000; }
     else if (student.gpa100 >= 400) { student.stipType = ST_ACADEMIC;  student.amount = 2500; }

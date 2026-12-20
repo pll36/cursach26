@@ -6,6 +6,8 @@
 
 using namespace std;
 
+// Загружает неудалённые записи в вектор: он нужен только для сортировки и фильтрации
+// (ТЗ 4.3.4). Сам файл при этом не меняется.
 vector<Student> loadActive(const string& path) {
     vector<Student> students;
     size_t count = countRecords(path);
@@ -17,6 +19,8 @@ vector<Student> loadActive(const string& path) {
     return students;
 }
 
+// Сравнение двух записей по выбранному полю: <0, 0 или >0.
+// Строки сравниваются побайтно (strcmp), для UTF-8 это порядок кодов символов.
 static int compareStudents(const Student& a, const Student& b, int field) {
     if (field == SF_FIO) return strcmp(a.fio, b.fio);
     if (field == SF_GROUP) return strcmp(a.group, b.group);
@@ -24,6 +28,8 @@ static int compareStudents(const Student& a, const Student& b, int field) {
     return a.amount - b.amount;
 }
 
+// Сортировка пузырьком. Она устойчива: равные элементы не меняются местами,
+// потому что обмен только при строгом result > 0. Сложность O(n^2) допустима для учебных объёмов.
 void sortStudents(vector<Student>& students, int field, bool ascending) {
     for (size_t i = 0; i < students.size(); ++i) {
         for (size_t j = 0; j + 1 < students.size() - i; ++j) {

@@ -15,6 +15,9 @@ struct UserRec {
     uint32_t hash;
 };
 
+// Хеш пароля: FNV-1a от соли и пароля, затем ещё 1000 раз хеш от предыдущего хеша.
+// Соль у каждой учётной записи своя, поэтому одинаковые пароли дают разные хеши;
+// повторы замедляют подбор.
 static uint32_t hashPassword(const string& password, uint32_t salt) {
     uint32_t hash = fnv1a(&salt, sizeof(salt));
     hash = fnv1a(password.data(), password.size(), hash);
@@ -38,6 +41,7 @@ void createUser(const string& login, const string& password) {
     if (!file) throw FileError("ошибка записи файла учётных записей");
 }
 
+// Проверка входа. Логин и хеш сравниваются вместе, чтобы не раскрывать, что именно неверно.
 bool checkLogin(const string& login, const string& password) {
     ifstream file(FILE_USERS, ios::binary);
     if (!file) throw FileError("не удалось открыть файл учётных записей");

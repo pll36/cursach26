@@ -7,6 +7,8 @@
 
 using namespace std;
 
+// Поиск по ключу без вспомогательного массива: записи читаются из файла по одной,
+// удалённые пропускаются. Возвращает номер записи или -1.
 int findByKey(const string& path, const string& key) {
     size_t count = countRecords(path);
     Student student;
@@ -17,6 +19,7 @@ int findByKey(const string& path, const string& key) {
     return -1;
 }
 
+// Добавление: сначала проверяется уникальность ключа, затем запись дописывается в конец.
 bool addRecord(const string& path, const Student& student) {
     if (fileExists(path) && findByKey(path, student.zachetka) >= 0) return false;
     appendRecord(path, student);
@@ -34,9 +37,10 @@ void viewAll(const string& path) {
         printStudent(student);
         ++shown;
     }
-    if (shown == 0) printf("Файл пуст.\n");
+    if (shown == 0) printf("%s\n", path == FILE_STATEMENT ? "Ведомость пуста." : "Файл пуст: записей нет.");
 }
 
+// Логическое удаление: в записи ставится признак deleted = 1, файл не сдвигается.
 bool markDeleted(const string& path, const string& key) {
     int index = findByKey(path, key);
     if (index < 0) return false;
@@ -47,6 +51,9 @@ bool markDeleted(const string& path, const string& key) {
     return true;
 }
 
+// Упаковка: неудалённые записи копируются во временный файл, затем он заменяет
+// исходный через replaceFile (с откатом). При ошибке временный файл удаляется,
+// исходный остаётся без изменений. Возвращает число убранных записей.
 size_t compactFile(const string& path) {
     size_t count = countRecords(path);
     ofstream tmpFile(FILE_TMP, ios::binary | ios::trunc);
@@ -74,6 +81,7 @@ size_t compactFile(const string& path) {
     return removed;
 }
 
+// Пересчёт стипендий: каждая неудалённая запись читается, пересчитывается и пишется на место.
 void calcAll(const string& path) {
     size_t count = countRecords(path);
     Student student;

@@ -7,6 +7,8 @@
 
 using namespace std;
 
+// Ведомость: из исходного файла отбираются неудалённые записи со стипендией (вид не «нет»),
+// при заданной группе только этой группы. Исходный файл не изменяется.
 size_t formStatement(const string& source, const string& dest, const string& group) {
     size_t count = countRecords(source);
     ofstream outFile(dest, ios::binary | ios::trunc);
@@ -26,6 +28,8 @@ size_t formStatement(const string& source, const string& dest, const string& gro
     return selected;
 }
 
+// Подписание: хеш всего файла ведомости h, затем s = (h mod n)^d mod n.
+// В файл подписи пишутся h и s.
 void signStatement(const string& stmtPath, const string& sigPath, SignInfo& info) {
     info.hash    = hashFile(stmtPath);
     info.hashMod = info.hash % RSA_N;
@@ -38,6 +42,8 @@ void signStatement(const string& stmtPath, const string& sigPath, SignInfo& info
     if (!file) throw FileError("ошибка записи файла подписи");
 }
 
+// Проверка: хеш файла считается заново (не берётся из файла подписи),
+// затем проверяется s^e mod n = h mod n. Любое изменение ведомости даёт другой хеш.
 void verifyStatement(const string& stmtPath, const string& sigPath, SignInfo& info) {
     ifstream file(sigPath);
     if (!file) throw FileError(openErrorText(sigPath));
@@ -49,6 +55,7 @@ void verifyStatement(const string& stmtPath, const string& sigPath, SignInfo& in
     info.valid   = rsaVerify(info.hash, signature);
 }
 
+// Демонстрация подделки: инвертируется младший бит первого байта файла.
 void tamperStatement(const string& stmtPath) {
     fstream file(stmtPath, ios::binary | ios::in | ios::out);
     if (!file) throw FileError("не удалось открыть файл " + stmtPath);

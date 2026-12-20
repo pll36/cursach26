@@ -356,8 +356,10 @@ void MainWindow::actAdd() {
         }
         searchActive = false;
         refreshStudents();
-        if (!fileExistedBefore) showInfo(this, U8("Файл %1 создан, запись сохранена.").arg(U8(FILE_STUDENTS)));
-        statusBar()->showMessage(U8("Запись добавлена."), 5000);
+        if (!fileExistedBefore)
+            statusBar()->showMessage(U8("Файл %1 создан, запись сохранена.").arg(U8(FILE_STUDENTS)), 6000);
+        else
+            statusBar()->showMessage(U8("Запись добавлена."), 5000);
     } catch (const FileError& error) {
         showFileError(error);
     } catch (const exception& error) {
@@ -529,8 +531,10 @@ void MainWindow::actForm() {
         signStatement(FILE_STATEMENT, FILE_SIGNATURE, signInfo);
         tabs->setCurrentIndex(1);
         refreshStatement();
-        if (count == 0) showWarning(this, U8("Подходящих записей нет: ведомость пуста."));
-        statusBar()->showMessage(U8("Ведомость сформирована и подписана. Записей: %1.").arg(count), 6000);
+        if (count == 0)
+            statusBar()->showMessage(U8("Подходящих записей нет: ведомость пуста."), 6000);
+        else
+            statusBar()->showMessage(U8("Ведомость сформирована и подписана. Записей: %1.").arg(count), 6000);
     } catch (const FileError& error) {
         showFileError(error);
     } catch (const exception& error) {
