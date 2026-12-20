@@ -64,8 +64,7 @@ void appendRecord(const string& path, const Student& student) {
 }
 
 // Основной файл заменяется только после полностью подготовленного временного (ТЗ 4.4.9).
-// Порядок: 1) target -> target.bak; 2) tmp -> target; 3) удаление .bak.
-// Если шаг 2 не удался, .bak возвращается на место, и данные не теряются.
+
 void replaceFile(const string& tmpPath, const string& target) {
     string backup = target + ".bak";
     remove(backup.c_str());
